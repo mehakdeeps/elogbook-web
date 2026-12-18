@@ -932,6 +932,9 @@ class _WxStationCardState extends State<WxStationCard> {
       busy = false;
       wxDone = true;
       cur = r;
+      note = r == null
+          ? (lastNetError ?? 'Request failed; no further details available.')
+          : null;
     });
   }
 
