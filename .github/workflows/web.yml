@@ -59,7 +59,7 @@ jobs:
         run: python3 tools/web_setup.py
 
       - name: Generate web icons
-        run: dart run flutter_launcher_icons -f flutter_launcher_icons-web.yaml
+        run: mkdir -p /tmp/ic; mv flutter_launcher_icons-ios.yaml /tmp/ic/; dart run flutter_launcher_icons -f flutter_launcher_icons-web.yaml
 
       - name: Build web app
         env:
