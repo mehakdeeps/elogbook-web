@@ -1,0 +1,102 @@
+name: Build e-logbook web app (installable on iPhone / iPad)
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_href:
+        description: 'Base path. Leave empty for GitHub Pages (/<repo-name>/). Use / for a custom domain.'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Download worldwide airport list (ICAO codes + coordinates)
+        run: |
+          curl -fsSL -o /tmp/ourairports.csv https://davidmegginson.github.io/ourairports-data/airports.csv || echo "Download failed - using the bundled starter list"
+          if [ -s /tmp/ourairports.csv ]; then python3 tools/build_airports.py /tmp/ourairports.csv assets/airports.csv; fi
+
+      - name: Check secrets
+        env:
+          UNLOCK_SECRET: ${{ secrets.UNLOCK_SECRET }}
+          CARTO_API_KEY: ${{ secrets.CARTO_API_KEY }}
+        run: |
+          for v in UNLOCK_SECRET CARTO_API_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v is missing. See WEB_GUIDE.md, step 2."; exit 1; fi
+          done
+
+      - name: Generate web platform files
+        run: |
+          flutter create --platforms=web --project-name=elogbook --org com.mehakdeep .
+          rm -rf test
+
+      - name: Add the web-only database package (kept out of the phone builds)
+        run: |
+          flutter pub add sqflite_common_ffi_web
+          flutter pub get
+          dart run sqflite_common_ffi_web:setup
+
+      - name: Patch web project (name, full-screen mode, QR scanner library)
+        run: python3 tools/web_setup.py
+
+      - name: Generate web icons
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons-web.yaml
+
+      - name: Build web app
+        env:
+          UNLOCK_SECRET: ${{ secrets.UNLOCK_SECRET }}
+          CARTO_API_KEY: ${{ secrets.CARTO_API_KEY }}
+          PAY_URL: ${{ vars.PAY_URL }}
+          PRICE_TEXT: ${{ vars.PRICE_TEXT }}
+          CONTACT_TEXT: ${{ vars.CONTACT_TEXT }}
+          BASE_HREF_INPUT: ${{ inputs.base_href }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          BASE="${BASE_HREF_INPUT:-/$REPO_NAME/}"
+          flutter build web --release --base-href "$BASE" \
+            --dart-define=UNLOCK_SECRET="$UNLOCK_SECRET" \
+            --dart-define=CARTO_API_KEY="$CARTO_API_KEY" \
+            --dart-define=PAY_URL="$PAY_URL" \
+            --dart-define=PRICE_TEXT="$PRICE_TEXT" \
+            --dart-define=CONTACT_TEXT="$CONTACT_TEXT"
+
+      - name: Keep a downloadable copy of the site
+        uses: actions/upload-artifact@v4
+        with:
+          name: e-logbook-web
+          path: build/web
+
+      - name: Package for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

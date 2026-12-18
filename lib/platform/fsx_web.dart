@@ -1,0 +1,95 @@
+import 'dart:js_interop';
+import 'dart:typed_data';
+import 'package:flutter/painting.dart';
+import 'package:sqflite/sqflite.dart' show ConflictAlgorithm, Database, databaseFactory, deleteDatabase, openDatabase;
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart' show databaseFactoryFfiWebNoWebWorker;
+import 'package:web/web.dart' as web;
+
+// Web app: "files" live in memory and, under /docs, are also saved in the browser database
+// (IndexedDB) so photos survive a restart. /tmp files are never saved.
+
+const _docs = '/docs';
+final Map<String, Uint8List> _mem = {};
+Database? _filesDb;
+bool _inited = false;
+
+/// Must run once before runApp: selects the web SQLite and loads the saved photos.
+Future<void> fsInit() async {
+  if (_inited) return;
+  _inited = true;
+  databaseFactory = databaseFactoryFfiWebNoWebWorker;
+  try {
+    final d = _filesDb = await openDatabase(
+      'elb_files.db',
+      version: 1,
+      onCreate: (db, v) => db.execute('CREATE TABLE files(path TEXT PRIMARY KEY, data BLOB)'),
+    );
+    for (final r in await d.query('files')) {
+      final data = r['data'];
+      if (data is Uint8List) _mem[r['path'] as String] = data;
+    }
+  } catch (_) {
+    // the app still works, photos are just not kept after a restart
+  }
+}
+
+String fsTempDir() => '/tmp';
+Future<String> fsDocsDir() async => _docs;
+
+bool fsExistsSync(String? path) => path != null && _mem.containsKey(path);
+Future<bool> fsExists(String path) async => _mem.containsKey(path);
+
+Future<Uint8List> fsRead(String path) async {
+  final b = _mem[path];
+  if (b == null) throw StateError('File not found: $path');
+  return b;
+}
+
+Future<void> fsWrite(String path, List<int> bytes) async {
+  final data = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
+  _mem[path] = data;
+  if (path.startsWith('$_docs/')) {
+    try {
+      await _filesDb?.insert('files', {'path': path, 'data': data}, conflictAlgorithm: ConflictAlgorithm.replace);
+    } catch (_) {}
+  }
+}
+
+Future<void> fsDelete(String path) async {
+  _mem.remove(path);
+  if (path.startsWith('$_docs/')) {
+    try {
+      await _filesDb?.delete('files', where: 'path = ?', whereArgs: [path]);
+    } catch (_) {}
+  }
+}
+
+ImageProvider? fsImage(String? path) {
+  final b = path == null ? null : _mem[path];
+  return b == null ? null : MemoryImage(b);
+}
+
+/// Saves a stored file to the device through the browser (download).
+Future<void> fsDownload(String path, String mime) async {
+  final bytes = _mem[path];
+  if (bytes == null) return;
+  final name = path.split('/').last;
+  final blob = web.Blob([bytes.toJS].toJS, web.BlobPropertyBag(type: mime));
+  final url = web.URL.createObjectURL(blob);
+  final a = web.document.createElement('a') as web.HTMLAnchorElement;
+  a.href = url;
+  a.download = name;
+  web.document.body!.append(a);
+  a.click();
+  a.remove();
+  web.URL.revokeObjectURL(url);
+}
+
+// Whole database files (needed for backup and restore). These use the database factory's
+// byte functions; they are called dynamically so a missing function fails only at run time.
+Future<Uint8List> fsReadDb(String path) async => await (databaseFactory as dynamic).readDatabaseBytes(path) as Uint8List;
+Future<void> fsWriteDb(String path, Uint8List bytes) async {
+  await (databaseFactory as dynamic).writeDatabaseBytes(path, bytes);
+}
+
+Future<void> fsDeleteDb(String path) => deleteDatabase(path);

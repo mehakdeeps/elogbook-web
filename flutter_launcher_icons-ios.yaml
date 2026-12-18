@@ -1,0 +1,6 @@
+# Used only by the iOS workflow (the Android build keeps using pubspec.yaml).
+flutter_launcher_icons:
+  android: false
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/icon/icon.png"

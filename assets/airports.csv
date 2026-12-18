@@ -1,0 +1,112 @@
+icao,name,lat,lon,country,iata
+VIAG,Agra Airport,27.1558,77.9609,IN,AGR
+VIDP,Indira Gandhi International,28.5665,77.1031,IN,DEL
+VABB,Chhatrapati Shivaji Maharaj International,19.0887,72.8679,IN,BOM
+VOBL,Kempegowda International,13.1986,77.7066,IN,BLR
+VOMM,Chennai International,12.9900,80.1693,IN,MAA
+VECC,Netaji Subhas Chandra Bose International,22.6547,88.4467,IN,CCU
+VOHS,Rajiv Gandhi International,17.2403,78.4294,IN,HYD
+VIAR,Sri Guru Ram Dass Jee International,31.7096,74.7973,IN,ATQ
+VIJP,Jaipur International,26.8242,75.8122,IN,JAI
+VILK,Chaudhary Charan Singh International,26.7606,80.8893,IN,LKO
+VIBN,Lal Bahadur Shastri International,25.4524,82.8593,IN,VNS
+VAAH,Sardar Vallabhbhai Patel International,23.0772,72.6347,IN,AMD
+VAPO,Pune Airport,18.5821,73.9197,IN,PNQ
+VOCI,Cochin International,10.1520,76.4019,IN,COK
+VOTV,Trivandrum International,8.4821,76.9201,IN,TRV
+VEGT,Lokpriya Gopinath Bordoloi International,26.1061,91.5859,IN,GAU
+VIAL,Prayagraj Airport,25.4401,81.7339,IN,IXD
+VIGR,Gwalior Airport,26.2933,78.2278,IN,GWL
+VIBY,Bareilly Air Force Station,28.4222,79.4508,IN,BEK
+VIDN,Jolly Grant Airport,30.1897,78.1803,IN,DED
+VICG,Chandigarh International,30.6735,76.7885,IN,IXC
+VIPK,Pathankot Air Force Station,32.2339,75.6344,IN,IXP
+VISR,Sheikh ul-Alam International,33.9871,74.7742,IN,SXR
+VILH,Kushok Bakula Rimpochee Airport,34.1359,77.5465,IN,IXL
+VIJU,Jammu Airport,32.6891,74.8374,IN,IXJ
+VIAX,Adampur Air Force Station,31.4338,75.7588,IN,AIP
+VIBK,Bikaner Nal Airport,28.0706,73.2072,IN,BKB
+VIJO,Jodhpur Airport,26.2511,73.0489,IN,JDH
+VIUD,Maharana Pratap Airport Udaipur,24.6177,73.8961,IN,UDR
+VABP,Raja Bhoj Airport Bhopal,23.2875,77.3374,IN,BHO
+VAID,Devi Ahilyabai Holkar Airport,22.7218,75.8011,IN,IDR
+VANP,Dr Babasaheb Ambedkar International,21.0922,79.0472,IN,NAG
+VARP,Swami Vivekananda Airport Raipur,21.1804,81.7388,IN,RPR
+VEBS,Biju Patnaik International,20.2444,85.8178,IN,BBI
+VEPT,Jay Prakash Narayan Airport Patna,25.5913,85.0880,IN,PAT
+VERC,Birsa Munda Airport Ranchi,23.3143,85.3217,IN,IXR
+VEBD,Bagdogra Airport,26.6812,88.3286,IN,IXB
+VEIM,Imphal International,24.7600,93.8967,IN,IMF
+VOGO,Dabolim Airport,15.3808,73.8314,IN,GOI
+VOCB,Coimbatore International,11.0300,77.0434,IN,CJB
+VOMD,Madurai Airport,9.8345,78.0934,IN,IXM
+VOTR,Tiruchirappalli International,10.7654,78.7097,IN,TRZ
+VOBZ,Vijayawada Airport,16.5304,80.7968,IN,VGA
+VOVZ,Visakhapatnam Airport,17.7212,83.2245,IN,VTZ
+VASU,Surat Airport,21.1141,72.7418,IN,STV
+VABO,Vadodara Airport,22.3362,73.2263,IN,BDQ
+VIDD,Safdarjung Airport,28.5844,77.2057,IN,
+VISM,Shimla Airport,31.0818,77.0680,IN,SLV
+VIBR,Kullu Manali Airport,31.8767,77.1544,IN,KUU
+VEMN,Dibrugarh Airport,27.4839,95.0169,IN,DIB
+VEJT,Jorhat Airport,26.7315,94.1755,IN,JRH
+VOPB,Veer Savarkar International,11.6411,92.7297,IN,IXZ
+OMDB,Dubai International,25.2528,55.3644,AE,DXB
+OMAA,Abu Dhabi International,24.4330,54.6511,AE,AUH
+OTHH,Hamad International,25.2731,51.6081,QA,DOH
+OERK,King Khalid International,24.9576,46.6988,SA,RUH
+OEJN,King Abdulaziz International,21.6796,39.1565,SA,JED
+LTFM,Istanbul Airport,41.2753,28.7519,TR,IST
+EGLL,London Heathrow,51.4706,-0.4619,GB,LHR
+LFPG,Paris Charles de Gaulle,49.0097,2.5479,FR,CDG
+EDDF,Frankfurt Airport,50.0379,8.5622,DE,FRA
+EHAM,Amsterdam Schiphol,52.3086,4.7639,NL,AMS
+LEMD,Madrid Barajas,40.4936,-3.5668,ES,MAD
+LIRF,Rome Fiumicino,41.8003,12.2389,IT,FCO
+KJFK,John F Kennedy International,40.6398,-73.7789,US,JFK
+KLAX,Los Angeles International,33.9425,-118.4081,US,LAX
+KORD,Chicago OHare International,41.9786,-87.9048,US,ORD
+KATL,Hartsfield-Jackson Atlanta International,33.6367,-84.4281,US,ATL
+KSFO,San Francisco International,37.6213,-122.3790,US,SFO
+KDFW,Dallas Fort Worth International,32.8998,-97.0403,US,DFW
+CYYZ,Toronto Pearson International,43.6777,-79.6248,CA,YYZ
+WSSS,Singapore Changi,1.3644,103.9915,SG,SIN
+VHHH,Hong Kong International,22.3080,113.9185,HK,HKG
+RJTT,Tokyo Haneda,35.5494,139.7798,JP,HND
+RJAA,Tokyo Narita,35.7647,140.3864,JP,NRT
+RKSI,Incheon International,37.4602,126.4407,KR,ICN
+ZBAA,Beijing Capital International,40.0801,116.5846,CN,PEK
+ZSPD,Shanghai Pudong International,31.1434,121.8052,CN,PVG
+VTBS,Suvarnabhumi Airport,13.6900,100.7501,TH,BKK
+WMKK,Kuala Lumpur International,2.7456,101.7099,MY,KUL
+WIII,Soekarno-Hatta International,-6.1256,106.6559,ID,CGK
+RPLL,Ninoy Aquino International,14.5086,121.0198,PH,MNL
+VVTS,Tan Son Nhat International,10.8188,106.6520,VN,SGN
+VVNB,Noi Bai International,21.2212,105.8072,VN,HAN
+VNKT,Tribhuvan International,27.6966,85.3591,NP,KTM
+VCBI,Bandaranaike International,7.1808,79.8841,LK,CMB
+VGHS,Hazrat Shahjalal International,23.8433,90.3978,BD,DAC
+OPKC,Jinnah International,24.9065,67.1608,PK,KHI
+OPLA,Allama Iqbal International,31.5216,74.4036,PK,LHE
+OPIS,Islamabad International,33.5607,72.8495,PK,ISB
+OAKB,Kabul International,34.5659,69.2123,AF,KBL
+VRMM,Velana International,4.1918,73.5290,MV,MLE
+YSSY,Sydney Kingsford Smith,-33.9461,151.1772,AU,SYD
+YMML,Melbourne Airport,-37.6690,144.8410,AU,MEL
+YBBN,Brisbane Airport,-27.3842,153.1175,AU,BNE
+YPPH,Perth Airport,-31.9403,115.9669,AU,PER
+NZAA,Auckland Airport,-37.0082,174.7850,NZ,AKL
+FAOR,OR Tambo International,-26.1392,28.2460,ZA,JNB
+FACT,Cape Town International,-33.9715,18.6021,ZA,CPT
+HECA,Cairo International,30.1219,31.4056,EG,CAI
+HKJK,Jomo Kenyatta International,-1.3192,36.9275,KE,NBO
+HAAB,Addis Ababa Bole International,8.9779,38.7993,ET,ADD
+DNMM,Murtala Muhammed International,6.5774,3.3212,NG,LOS
+GMMN,Mohammed V International,33.3675,-7.5899,MA,CMN
+SBGR,Sao Paulo Guarulhos International,-23.4356,-46.4731,BR,GRU
+SAEZ,Ministro Pistarini International,-34.8222,-58.5358,AR,EZE
+MMMX,Mexico City International,19.4363,-99.0721,MX,MEX
+FIMP,Sir Seewoosagur Ramgoolam International,-20.4302,57.6836,MU,MRU
+VYYY,Yangon International,16.9073,96.1332,MM,RGN
+VLVT,Wattay International,17.9883,102.5633,LA,VTE
+VDPP,Phnom Penh International,11.5466,104.8441,KH,PNH

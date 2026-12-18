@@ -1,0 +1,10 @@
+# Used only by the web workflow.
+flutter_launcher_icons:
+  android: false
+  ios: false
+  image_path: "assets/icon/icon.png"
+  web:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    background_color: "#06142C"
+    theme_color: "#06142C"
