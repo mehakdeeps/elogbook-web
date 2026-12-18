@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:archive/archive.dart' show GZipEncoder, GZipDecoder;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -50,12 +51,12 @@ Future<String> buildPayload() async {
         ]
     ],
   };
-  return base64.encode(gzip.encode(utf8.encode(jsonEncode(map))));
+  return base64.encode(GZipEncoder().encode(utf8.encode(jsonEncode(map)))!);
 }
 
 Map<String, dynamic>? decodePayload(String s) {
   try {
-    final j = jsonDecode(utf8.decode(gzip.decode(base64.decode(s.trim())))) as Map<String, dynamic>;
+    final j = jsonDecode(utf8.decode(GZipDecoder().decodeBytes(base64.decode(s.trim())))) as Map<String, dynamic>;
     if (j['v'] != 1) return null;
     return j;
   } catch (_) {
