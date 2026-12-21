@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:js_interop';
 import 'dart:typed_data';
 import 'package:flutter/painting.dart';
@@ -82,14 +83,56 @@ Future<void> fsDownload(String path, String mime) async {
   web.document.body!.append(a);
   a.click();
   a.remove();
-  web.URL.revokeObjectURL(url);
+  Timer(const Duration(minutes: 1), () => web.URL.revokeObjectURL(url));
+}
+
+/// Shows a real HTML button, because iOS Safari opens the share sheet only from a direct tap.
+Future<void> fsSaveFromTap(String path, String mime) {
+  final bytes = _mem[path];
+  if (bytes == null) return Future.value();
+  final name = path.split('/').last;
+  final file = web.File([bytes.toJS].toJS, name, web.FilePropertyBag(type: mime));
+  final done = Completer<void>();
+  final box = web.document.createElement('div') as web.HTMLDivElement;
+  box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px');
+  void close() {
+    box.remove();
+    if (!done.isCompleted) done.complete();
+  }
+
+  void button(String label, void Function() onTap) {
+    final b = web.document.createElement('button') as web.HTMLButtonElement;
+    b.textContent = label;
+    b.setAttribute('style', 'font-size:18px;padding:14px 24px;border-radius:12px;border:0;width:260px;background:#fff;color:#000');
+    b.addEventListener('click', ((web.Event e) => onTap()).toJS);
+    box.append(b);
+  }
+
+  button('Save to Files / Share', () {
+    final data = web.ShareData(files: [file].toJS);
+    try {
+      web.window.navigator.share(data).toDart.then((_) => close(), onError: (_) {});
+    } catch (_) {
+      fsDownload(path, mime);
+    }
+  });
+  button('Download', () => fsDownload(path, mime));
+  button('Close', close);
+  web.document.body!.append(box);
+  return done.future;
 }
 
 // Whole database files (needed for backup and restore). These use the database factory's
 // byte functions; they are called dynamically so a missing function fails only at run time.
 Future<Uint8List> fsReadDb(String path) async => await (databaseFactory as dynamic).readDatabaseBytes(path) as Uint8List;
 Future<void> fsWriteDb(String path, Uint8List bytes) async {
-  await (databaseFactory as dynamic).writeDatabaseBytes(path, bytes);
+  final data = Uint8List.fromList(bytes);
+  // Phone backups may be marked WAL, which browser SQLite cannot open: mark as normal journal.
+  if (data.length > 20 && String.fromCharCodes(data.sublist(0, 15)) == 'SQLite format 3') {
+    data[18] = 1;
+    data[19] = 1;
+  }
+  await (databaseFactory as dynamic).writeDatabaseBytes(path, data);
 }
 
 Future<void> fsDeleteDb(String path) => deleteDatabase(path);

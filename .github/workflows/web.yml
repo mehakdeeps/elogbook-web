@@ -68,6 +68,7 @@ jobs:
           PAY_URL: ${{ vars.PAY_URL }}
           PRICE_TEXT: ${{ vars.PRICE_TEXT }}
           CONTACT_TEXT: ${{ vars.CONTACT_TEXT }}
+          WX_PROXY: ${{ vars.WX_PROXY }}
           BASE_HREF_INPUT: ${{ inputs.base_href }}
           REPO_NAME: ${{ github.event.repository.name }}
         run: |
@@ -77,7 +78,8 @@ jobs:
             --dart-define=CARTO_API_KEY="$CARTO_API_KEY" \
             --dart-define=PAY_URL="$PAY_URL" \
             --dart-define=PRICE_TEXT="$PRICE_TEXT" \
-            --dart-define=CONTACT_TEXT="$CONTACT_TEXT"
+            --dart-define=CONTACT_TEXT="$CONTACT_TEXT" \
+            --dart-define=WX_PROXY="$WX_PROXY"
 
       - name: Keep a downloadable copy of the site
         uses: actions/upload-artifact@v4

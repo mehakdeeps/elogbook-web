@@ -35,3 +35,6 @@ Future<void> fsDownload(String path, String mime) async {}
 Future<Uint8List> fsReadDb(String path) => fsRead(path);
 Future<void> fsWriteDb(String path, Uint8List bytes) => fsWrite(path, bytes);
 Future<void> fsDeleteDb(String path) => fsDelete(path);
+
+/// Web only; phone apps use the normal share sheet.
+Future<void> fsSaveFromTap(String path, String mime) async {}

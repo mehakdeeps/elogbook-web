@@ -23,7 +23,8 @@ Future<String> createBackupFile(String baseName) async {
     final n = utf8.encode(name);
     final h = ByteData(12)
       ..setUint32(0, n.length)
-      ..setUint64(4, data.length);
+      ..setUint32(4, 0) // web has no 64-bit access: high word, then low word
+      ..setUint32(8, data.length);
     out.add(h.buffer.asUint8List());
     out.add(n);
     out.add(data);
@@ -94,7 +95,7 @@ Future<int> _mergeOne(String path) async {
   final entries = <String, Uint8List>{};
   var pos = _magic.length;
   while (pos + 12 <= bytes.length) {
-    final nl = bd.getUint32(pos), dl = bd.getUint64(pos + 4);
+    final nl = bd.getUint32(pos), dl = bd.getUint32(pos + 4) * 4294967296 + bd.getUint32(pos + 8);
     pos += 12;
     if (pos + nl + dl > bytes.length) break;
     final name = utf8.decode(bytes.sublist(pos, pos + nl));
@@ -133,14 +134,18 @@ Future<int> _mergeOne(String path) async {
   return added;
 }
 
+/// Why the last restore failed, or null if every file was read.
+String? lastRestoreError;
+
 /// Merges every file into the open database (nothing is overwritten). Returns the records added.
 Future<int> mergeFiles(List<String> paths) async {
   var total = 0;
+  lastRestoreError = null;
   for (final f in paths) {
     try {
       total += await _mergeOne(f);
-    } catch (_) {
-      // a file that is not an E logbook backup is skipped
+    } catch (e) {
+      lastRestoreError = '$e'; // this file is skipped
     }
   }
   return total;

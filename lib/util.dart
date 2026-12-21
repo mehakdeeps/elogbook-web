@@ -296,17 +296,9 @@ class _TutDialogState extends State<_TutDialog> {
 /// Share files. iPad needs an anchor rectangle for the share sheet, otherwise it throws.
 Future<void> shareFilesSafe(List<XFile> files, {String? text}) async {
   if (kIsWeb) {
-    // Browser: files live in browser storage. Use the share sheet when the browser has one,
-    // otherwise download the file.
-    final list = <XFile>[
-      for (final f in files) XFile.fromData(await fsRead(f.path), name: p.basename(f.path), mimeType: mimeFor(f.path)),
-    ];
-    try {
-      await Share.shareXFiles(list, text: text);
-      return;
-    } catch (_) {}
+    // Browser: iOS only allows sharing or saving directly from a tap, so show a button.
     for (final f in files) {
-      await fsDownload(f.path, mimeFor(f.path));
+      await fsSaveFromTap(f.path, mimeFor(f.path));
     }
     return;
   }
