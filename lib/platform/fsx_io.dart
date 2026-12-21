@@ -38,3 +38,6 @@ Future<void> fsDeleteDb(String path) => fsDelete(path);
 
 /// Web only; phone apps use the normal share sheet.
 Future<void> fsSaveFromTap(String path, String mime) async {}
+
+/// Web only; phone apps use FilePicker.
+Future<List<(String, Uint8List)>> fsPickFromTap() async => [];

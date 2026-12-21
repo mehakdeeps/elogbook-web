@@ -67,6 +67,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _restore() async {
     final files = await pickDbFiles();
     if (files.isEmpty || !mounted) return;
+    snack(context, 'Restoring...');
     final n = await mergeFiles(files);
     if (mounted) {
       snack(context, lastRestoreError != null ? 'Restore problem: $lastRestoreError ($n records added)' : 'Restored from ${files.length} file(s): $n records added. Nothing was overwritten.');

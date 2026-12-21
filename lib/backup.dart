@@ -48,20 +48,21 @@ Future<String> createBackupFile(String baseName) async {
 /// Lets the pilot choose one or more backup files; returns their paths.
 /// (In the browser the chosen files are first placed in browser storage.)
 Future<List<String>> pickDbFiles() async {
-  final r = await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.any, withData: kIsWeb);
+  if (kIsWeb) {
+    final picked = <String>[];
+    var n = 0;
+    for (final (name, bytes) in await fsPickFromTap()) {
+      final path = p.join(fsTempDir(), 'pick_${n++}_$name');
+      await fsWrite(path, bytes);
+      picked.add(path);
+    }
+    return picked;
+  }
+  final r = await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.any);
   if (r == null) return [];
   final out = <String>[];
-  var i = 0;
   for (final f in r.files) {
-    if (kIsWeb) {
-      final b = f.bytes;
-      if (b == null) continue;
-      final path = p.join(fsTempDir(), 'pick_${i++}_${f.name}');
-      await fsWrite(path, b);
-      out.add(path);
-    } else if (f.path != null) {
-      out.add(f.path!);
-    }
+    if (f.path != null) out.add(f.path!);
   }
   return out;
 }

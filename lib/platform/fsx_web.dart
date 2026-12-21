@@ -86,12 +86,10 @@ Future<void> fsDownload(String path, String mime) async {
   Timer(const Duration(minutes: 1), () => web.URL.revokeObjectURL(url));
 }
 
-/// Shows a real HTML button, because iOS Safari opens the share sheet only from a direct tap.
+/// Shows a real HTML button, so that the download starts directly from a tap.
 Future<void> fsSaveFromTap(String path, String mime) {
   final bytes = _mem[path];
   if (bytes == null) return Future.value();
-  final name = path.split('/').last;
-  final file = web.File([bytes.toJS].toJS, name, web.FilePropertyBag(type: mime));
   final done = Completer<void>();
   final box = web.document.createElement('div') as web.HTMLDivElement;
   box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px');
@@ -108,16 +106,58 @@ Future<void> fsSaveFromTap(String path, String mime) {
     box.append(b);
   }
 
-  button('Save to Files / Share', () {
-    final data = web.ShareData(files: [file].toJS);
-    try {
-      web.window.navigator.share(data).toDart.then((_) => close(), onError: (_) {});
-    } catch (_) {
-      fsDownload(path, mime);
-    }
+  button('Download', () {
+    fsDownload(path, mime);
+    close();
   });
-  button('Download', () => fsDownload(path, mime));
   button('Close', close);
+  web.document.body!.append(box);
+  return done.future;
+}
+
+/// Lets the pilot choose files with a plain HTML file box, which stays on screen until the files are read.
+Future<List<(String, Uint8List)>> fsPickFromTap() {
+  final done = Completer<List<(String, Uint8List)>>();
+  final box = web.document.createElement('div') as web.HTMLDivElement;
+  box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.9);color:#fff;font:18px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center');
+  final label = web.document.createElement('div') as web.HTMLDivElement;
+  label.textContent = 'Choose your backup file (.elbk or .db)';
+  final input = web.document.createElement('input') as web.HTMLInputElement;
+  input.type = 'file';
+  input.multiple = true;
+  final cancel = web.document.createElement('button') as web.HTMLButtonElement;
+  cancel.textContent = 'Cancel';
+  cancel.setAttribute('style', 'font-size:18px;padding:14px 24px;border-radius:12px;border:0;width:260px;background:#fff;color:#000');
+
+  void finish(List<(String, Uint8List)> files) {
+    box.remove();
+    if (!done.isCompleted) done.complete(files);
+  }
+
+  Future<void> read() async {
+    final list = input.files;
+    if (list == null || list.length == 0) return;
+    label.textContent = 'Reading file...';
+    try {
+      final out = <(String, Uint8List)>[];
+      for (var i = 0; i < list.length; i++) {
+        final f = list.item(i)!;
+        final buf = await f.arrayBuffer().toDart;
+        out.add((f.name, buf.toDart.asUint8List()));
+      }
+      finish(out);
+    } catch (e) {
+      label.textContent = 'Could not read the file: $e';
+    }
+  }
+
+  input.addEventListener('change', ((web.Event e) {
+    read();
+  }).toJS);
+  cancel.addEventListener('click', ((web.Event e) => finish([])).toJS);
+  box.append(label);
+  box.append(input);
+  box.append(cancel);
   web.document.body!.append(box);
   return done.future;
 }
