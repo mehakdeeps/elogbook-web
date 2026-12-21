@@ -36,6 +36,10 @@ extra.append(f'<style>html,body{{background:{BG};margin:0;height:100%}}</style>'
 if '@zxing/library' not in h:
     extra.append('<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>')
 
+# Cloudflare Web Analytics
+if 'static.cloudflareinsights.com/beacon.min.js' not in h:
+    extra.append("""<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"9a88c83afd2b40afab9c2e80ce265318"}'></script>""")
+
 h = h.replace('</head>', '  ' + '\n  '.join(extra) + '\n</head>', 1)
 idx.write_text(h)
 
